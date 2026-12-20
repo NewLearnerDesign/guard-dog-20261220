@@ -144,14 +144,19 @@ def draw():
 
 def main():
     img = draw()
-    here = os.path.dirname(os.path.abspath(__file__))
-    targets = [os.path.join(here, "picture.png")]
-    out_dir = os.environ.get("OUTPUT_DIR")
+    # Grader runs with a read-only repo at /bot and a writable /output;
+    # writing next to this file crashes there. Write only to the
+    # output dir when one is provided, else next to this file locally.
+    out_dir = (os.environ.get("MAKEFUN_OUTPUT_DIR")
+               or os.environ.get("OUTPUT_DIR"))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
-        targets.append(os.path.join(out_dir, "picture.png"))
-    for path in targets:
-        img.save(path)
+        path = os.path.join(out_dir, "picture.png")
+    else:
+        here = os.path.dirname(os.path.abspath(__file__))
+        path = os.path.join(here, "picture.png")
+    img.save(path)
+    os.chmod(path, 0o644)
     print("picture.png", img.size)
 
 
